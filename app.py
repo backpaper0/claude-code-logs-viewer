@@ -28,23 +28,23 @@ st.markdown(
     
     /* メッセージコンテナ */
     .user-message {
-        background: linear-gradient(135deg, #FFE0F0 0%, #FFB3D9 50%);
+        background: linear-gradient(135deg, #FFF0F7 0%, #FFE8F2 100%);
         padding: 15px;
         border-radius: 15px;
         margin: 10px 0;
         margin-left: 20%;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        border: 2px solid #FFB3D9;
+        border: 2px solid #FFD1E8;
     }
     
     .assistant-message {
-        background: linear-gradient(135deg, #E0F8FF 0%, #48CAE4 50%);
+        background: linear-gradient(135deg, #F0FBFF 0%, #E8F7FF 100%);
         padding: 15px;
         border-radius: 15px;
         margin: 10px 0;
         margin-right: 20%;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        border: 2px solid #40E0D0;
+        border: 2px solid #B8E6FF;
     }
     
     .system-message {
@@ -68,12 +68,14 @@ st.markdown(
     
     /* セッション情報 */
     .session-info {
-        background: linear-gradient(135deg, #FFF8E1 0%, #FFE0B3 50%);
+        background: linear-gradient(135deg, #E0F8FF 0%, #F0FBFF 100%);
         padding: 15px;
         border-radius: 12px;
         margin-bottom: 20px;
         box-shadow: 0 3px 6px rgba(0,0,0,0.1);
-        border: 2px solid #FFD54F;
+        border: 2px solid #40E0D0;
+        color: #333;
+        font-weight: bold;
     }
     
     /* ヘッダー */
