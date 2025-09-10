@@ -9,6 +9,6 @@ repos:
     hooks:
       - id: ty-check
         name: Check type
-        entry: ty check
+        entry: uv run ty check
         language: system
         types_or: [python]
