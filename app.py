@@ -112,19 +112,22 @@ st.markdown(
 
 
 class LogsViewer:
-    def __init__(self):
-        self.sample_dir = Path.home() / ".claude" / "projects"
+    def __init__(self, projects_dir: str | None = None):
+        if projects_dir:
+            self.projects_dir = Path(projects_dir)
+        else:
+            self.projects_dir = Path.home() / ".claude" / "projects"
 
     def load_sessions(self) -> List[Dict[str, Any]]:
         """JSONL ファイルからセッション一覧を読み込み"""
         sessions = []
 
-        if not self.sample_dir.exists():
-            st.error(f"Sample directory not found: {self.sample_dir}")
+        if not self.projects_dir.exists():
+            st.error(f"Projects directory not found: {self.projects_dir}")
             return sessions
 
         # JSONLファイルを再帰的に検索
-        for jsonl_file in self.sample_dir.rglob("*.jsonl"):
+        for jsonl_file in self.projects_dir.rglob("*.jsonl"):
             try:
                 # プロジェクト名を取得（ディレクトリ名から）
                 project_name = jsonl_file.parent.name
@@ -288,14 +291,34 @@ class LogsViewer:
 def main():
     st.title("💬 Claude Code Logs Viewer")
 
-    viewer = LogsViewer()
+    # サイドバー：設定
+    with st.sidebar:
+        st.header("⚙️ 設定")
+
+        # デフォルトパスを表示
+        default_path = str(Path.home() / ".claude" / "projects")
+
+        # カスタムパス入力
+        custom_path = st.text_input(
+            "プロジェクトディレクトリパス",
+            value="",
+            placeholder=f"デフォルト: {default_path}",
+            help="空欄の場合はデフォルトパスを使用します",
+        )
+
+        # パスが指定されている場合はそれを使用、そうでなければNone（デフォルト使用）
+        projects_dir = custom_path.strip() if custom_path.strip() else None
+
+        st.markdown("---")
+
+    viewer = LogsViewer(projects_dir)
 
     # セッション一覧を読み込み
     sessions = viewer.load_sessions()
 
     if not sessions:
         st.error(
-            "セッションが見つかりませんでした。sampleディレクトリにJSONLファイルがあることを確認してください。"
+            "セッションが見つかりませんでした。指定されたディレクトリにJSONLファイルがあることを確認してください。"
         )
         return
 
