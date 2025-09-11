@@ -1,8 +1,9 @@
+import html
 import streamlit as st
 import json
 from pathlib import Path
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, cast
 
 # ページ設定
 st.set_page_config(
@@ -216,14 +217,48 @@ class LogsViewer:
             if isinstance(content, list):
                 text_parts = []
                 for item in content:
+                    # div要素の開始タグとの間に空行がないとマークダウンとして認識されない。
+                    text_parts.append("")
+                    text_parts.append("")
                     if isinstance(item, dict):
                         if item.get("type") == "text":
                             text_parts.append(item.get("text", ""))
                         elif item.get("type") == "tool_use":
                             tool_name = item.get("name", "Unknown Tool")
                             text_parts.append(f"🔧 **{tool_name}** を使用")
+                            if tool_name == "TodoWrite":
+                                todos = item.get("input", {}).get("todos", [])
+                                text_parts.append("")
+                                for todo in todos:
+                                    status = (
+                                        "✅"
+                                        if todo.get("status", "in_progress")
+                                        == "completed"
+                                        else "⏳"
+                                    )
+                                    text_parts.append(
+                                        f"- {status} {todo.get('content', '...')}"
+                                    )
+                            elif tool_name in ("Edit", "Read"):
+                                file_path = item.get("input", {}).get(
+                                    "file_path", "..."
+                                )
+                                text_parts.append("")
+                                text_parts.append(f"- `{file_path}`")
+                            elif tool_name == "Bash":
+                                input = cast(dict, item.get("input", {}))
+                                command = input.get("command", "...")
+                                description = input.get("description", "...")
+                                text_parts.append(description)
+                                text_parts.append("")
+                                text_parts.append("```")
+                                text_parts.append(command)
+                                text_parts.append("```")
+                                text_parts.append("")
                         elif item.get("type") == "tool_result":
                             text_parts.append("🔧 ツール実行結果")
+                            text_parts.append("")
+                            text_parts.append(item.get("content"))
                 return "\n".join(text_parts)
 
             # コンテンツが文字列の場合
@@ -234,6 +269,10 @@ class LogsViewer:
         elif "content" in message:
             return str(message["content"])
 
+        # typeがsummaryの場合
+        elif "summary" in message:
+            return str(message["summary"])
+
         return "内容を表示できません"
 
     def render_message(self, message: Dict[str, Any]):
@@ -241,6 +280,8 @@ class LogsViewer:
         msg_type = message.get("type", "unknown")
         timestamp = message.get("timestamp", "")
         content = self.extract_message_content(message)
+        if content.startswith("<"):
+            content = html.escape(content)
 
         # メッセージタイプに応じてスタイルを変更
         if msg_type == "user":
