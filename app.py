@@ -258,7 +258,7 @@ class LogsViewer:
                         elif item.get("type") == "tool_result":
                             text_parts.append("🔧 ツール実行結果")
                             text_parts.append("")
-                            text_parts.append(item.get("content"))
+                            text_parts.append(str(item.get("content")))
                 return "\n".join(text_parts)
 
             # コンテンツが文字列の場合
