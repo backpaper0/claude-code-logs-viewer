@@ -18,6 +18,6 @@ ENV SERVER_PORT=8502
 WORKDIR /app
 COPY --from=builder /install /usr/local
 
-COPY app.py /app
+COPY *.py /app
 
 CMD ["/bin/sh", "-c", "streamlit run app.py --browser.gatherUsageStats false --server.address ${SERVER_HOST} --server.port ${SERVER_PORT}"]
